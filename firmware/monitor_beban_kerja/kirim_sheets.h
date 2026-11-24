@@ -82,20 +82,24 @@ inline size_t bangunJson(const RingkasanSesi& r, const char* kunci, char* buf, s
 }
 
 // Arti balasan teks Apps Script (jika terbaca)
-enum BalasanSheets : uint8_t { BALAS_TIDAK_TERBACA, BALAS_TERSIMPAN, BALAS_DUPLIKAT, BALAS_DITOLAK_KUNCI, BALAS_DITOLAK_DATA };
+enum BalasanSheets : uint8_t {
+  BALAS_TIDAK_TERBACA,   // tanpa isi (mis. 302 tanpa mengikuti redirect)
+  BALAS_TERSIMPAN, BALAS_DUPLIKAT, BALAS_DITOLAK_KUNCI, BALAS_DITOLAK_DATA,
+  BALAS_TIDAK_DIKENAL    // ada isi tetapi bukan balasan doPost (SIBUK, halaman galat Google)
+};
 inline BalasanSheets artikanBalasan(const char* s) {
   if (!s || !*s) return BALAS_TIDAK_TERBACA;
   if (!strncmp(s, "TERSIMPAN", 9)) return BALAS_TERSIMPAN;
   if (!strncmp(s, "DUPLIKAT", 8)) return BALAS_DUPLIKAT;
   if (!strncmp(s, "DITOLAK", 7)) return strstr(s, "kunci") ? BALAS_DITOLAK_KUNCI : BALAS_DITOLAK_DATA;
-  return BALAS_TIDAK_TERBACA;
+  return BALAS_TIDAK_DIKENAL;
 }
 
 // Keputusan berhasil/gagal dari kode HTTP + balasan (murni, diuji)
 inline HasilKirim nilaiHasilSheets(int kodeHttp, BalasanSheets b) {
-  if (b == BALAS_DITOLAK_KUNCI) return KIRIM_GAGAL;   // salah konfigurasi: simpan, coba lagi nanti
   if (b == BALAS_TERSIMPAN || b == BALAS_DUPLIKAT) return KIRIM_OK;
   if (b == BALAS_DITOLAK_DATA) return KIRIM_OK;       // data tidak valid: tidak akan pernah diterima
+  if (b == BALAS_DITOLAK_KUNCI || b == BALAS_TIDAK_DIKENAL) return KIRIM_GAGAL;   // simpan, coba lagi
   return (kodeHttp == 200 || kodeHttp == 302) ? KIRIM_OK : KIRIM_GAGAL;
 }
 

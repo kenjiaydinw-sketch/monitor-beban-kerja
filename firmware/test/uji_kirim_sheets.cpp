@@ -57,6 +57,8 @@ int main() {
   CEK(nilaiHasilSheets(200, artikanBalasan("DITOLAK: bpm di luar rentang")) == KIRIM_OK, "data invalid → dibuang");
   CEK(nilaiHasilSheets(-1, artikanBalasan("")) == KIRIM_GAGAL, "timeout/koneksi gagal");
   CEK(nilaiHasilSheets(500, artikanBalasan("")) == KIRIM_GAGAL, "HTTP 500");
+  CEK(nilaiHasilSheets(200, artikanBalasan("SIBUK")) == KIRIM_GAGAL, "SIBUK (lock gagal) → coba lagi");
+  CEK(nilaiHasilSheets(200, artikanBalasan("<!DOCTYPE html>")) == KIRIM_GAGAL, "halaman galat → coba lagi");
 
   printf("-- Rasio reduksi data (bagian 4.3) --\n");
   RingkasanSesi c = contoh();
