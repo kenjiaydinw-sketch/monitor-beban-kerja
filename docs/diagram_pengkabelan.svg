@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" width="900" height="580" font-family="Segoe UI, Arial, sans-serif">
+  <title>Diagram pengkabelan ESP32 DevKit V1 + MAX30102 + OLED SSD1306 (dua bus I2C terpisah)</title>
+  <style>
+    .label { font-size: 13px; fill: #1f2933; }
+    .pin { font-size: 12px; fill: #1f2933; font-family: Consolas, monospace; }
+    .judul { font-size: 15px; font-weight: 700; fill: #1f2933; }
+    .kecil { font-size: 11.5px; fill: #52606d; }
+    .kabel { stroke-width: 3; fill: none; stroke-linecap: round; }
+  </style>
+  <rect width="900" height="580" fill="#fff"/>
+  <text x="450" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2933">Diagram pengkabelan (sambungkan berdasarkan LABEL pin di modul)</text>
+
+  <!-- ESP32 -->
+  <rect x="340" y="70" width="220" height="350" rx="10" fill="#1f2933"/>
+  <rect x="410" y="80" width="80" height="40" rx="4" fill="#9aa5b1"/>
+  <text x="450" y="105" text-anchor="middle" font-size="12" fill="#1f2933">USB</text>
+  <text x="450" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">ESP32 DevKit V1</text>
+  <g font-size="12" fill="#fff" font-family="Consolas, monospace">
+    <circle cx="352" cy="200" r="5" fill="#f5c518"/><text x="364" y="204">3V3</text>
+    <circle cx="352" cy="240" r="5" fill="#f5c518"/><text x="364" y="244">GND</text>
+    <circle cx="352" cy="300" r="5" fill="#f5c518"/><text x="364" y="304">GPIO21 (SDA)</text>
+    <circle cx="352" cy="340" r="5" fill="#f5c518"/><text x="364" y="344">GPIO22 (SCL)</text>
+    <circle cx="548" cy="300" r="5" fill="#f5c518"/><text x="536" y="304" text-anchor="end">(SDA) GPIO18</text>
+    <circle cx="548" cy="340" r="5" fill="#f5c518"/><text x="536" y="344" text-anchor="end">(SCL) GPIO19</text>
+    <circle cx="548" cy="200" r="5" fill="#f5c518"/><text x="536" y="204" text-anchor="end">3V3</text>
+    <circle cx="548" cy="240" r="5" fill="#f5c518"/><text x="536" y="244" text-anchor="end">GND</text>
+  </g>
+  <text x="450" y="385" text-anchor="middle" font-size="12" fill="#cbd2d9">Wire (kiri) · Wire1 (kanan)</text>
+  <text x="450" y="402" text-anchor="middle" font-size="12" fill="#cbd2d9">keduanya 100 kHz</text>
+
+  <!-- MAX30102 -->
+  <rect x="40" y="125" width="170" height="245" rx="8" fill="#5b2a86"/>
+  <text x="125" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">MAX30102</text>
+  <text x="125" y="168" text-anchor="middle" font-size="11" fill="#e0d4ee">alamat I2C 0x57</text>
+  <rect x="100" y="225" width="50" height="34" rx="4" fill="#111" stroke="#e0d4ee"/>
+  <text x="125" y="246" text-anchor="middle" font-size="10" fill="#e0d4ee">jari</text>
+  <g font-size="12" fill="#fff" font-family="Consolas, monospace">
+    <circle cx="198" cy="200" r="5" fill="#f5c518"/><text x="186" y="204" text-anchor="end">VIN</text>
+    <circle cx="198" cy="270" r="5" fill="#f5c518"/><text x="186" y="274" text-anchor="end">GND</text>
+    <circle cx="198" cy="300" r="5" fill="#f5c518"/><text x="186" y="304" text-anchor="end">SDA</text>
+    <circle cx="198" cy="340" r="5" fill="#f5c518"/><text x="186" y="344" text-anchor="end">SCL</text>
+  </g>
+
+  <!-- OLED -->
+  <rect x="690" y="125" width="170" height="245" rx="8" fill="#0b3d91"/>
+  <text x="775" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">OLED SSD1306</text>
+  <text x="775" y="168" text-anchor="middle" font-size="11" fill="#cfe0ff">0,96" · 0x3C (alt. 0x3D)</text>
+  <rect x="730" y="222" width="90" height="40" fill="#000" stroke="#cfe0ff"/>
+  <text x="775" y="246" text-anchor="middle" font-size="10" fill="#7fd1ff">AMAN</text>
+  <g font-size="12" fill="#fff" font-family="Consolas, monospace">
+    <circle cx="702" cy="200" r="5" fill="#f5c518"/><text x="714" y="204">VCC</text>
+    <circle cx="702" cy="270" r="5" fill="#f5c518"/><text x="714" y="274">GND</text>
+    <circle cx="702" cy="300" r="5" fill="#f5c518"/><text x="714" y="304">SDA</text>
+    <circle cx="702" cy="340" r="5" fill="#f5c518"/><text x="714" y="344">SCL</text>
+  </g>
+
+  <!-- Kabel sensor -->
+  <path d="M198,200 C270,200 280,200 352,200" class="kabel" stroke="#d64545"/>
+  <path d="M198,270 C270,270 290,240 352,240" class="kabel" stroke="#333"/>
+  <path d="M198,300 H352" class="kabel" stroke="#2b8a3e"/>
+  <path d="M198,340 H352" class="kabel" stroke="#1971c2"/>
+  <!-- Kabel OLED -->
+  <path d="M548,200 C620,200 630,200 702,200" class="kabel" stroke="#d64545"/>
+  <path d="M548,240 C610,240 630,270 702,270" class="kabel" stroke="#333"/>
+  <path d="M548,300 H702" class="kabel" stroke="#2b8a3e"/>
+  <path d="M548,340 H702" class="kabel" stroke="#1971c2"/>
+
+  <!-- Tabel -->
+  <g class="label">
+    <text x="40" y="455" class="judul">Ringkasan sambungan</text>
+    <text x="40" y="477" class="pin">MAX30102  VIN→3V3  GND→GND  SDA→GPIO21  SCL→GPIO22   (bus Wire)</text>
+    <text x="40" y="497" class="pin">OLED      VCC→3V3  GND→GND  SDA→GPIO18  SCL→GPIO19   (bus Wire1)</text>
+  </g>
+  <text x="40" y="523" class="kecil">Warna kabel: merah = 3V3, hitam = GND, hijau = SDA, biru = SCL. Tidak ada buzzer dan LED.</text>
+  <text x="40" y="541" class="kecil">Dua bus I2C sengaja dipisah (menggabungkan bus membuat tampilan OLED rusak). Header MAX30102 harus disolder.</text>
+  <text x="40" y="559" class="kecil">Urutan pin modul bisa berbeda antarpenjual; jika GPIO yang dipakai berbeda, ubah konstanta PIN_* di config.h.</text>
+</svg>

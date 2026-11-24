@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" font-family="Segoe UI, Arial, sans-serif">
+  <title>Arsitektur Sistem Monitoring Beban Kerja: Edge + TinyML + IoT</title>
+  <defs>
+    <marker id="panah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .lapis { font-size: 13px; font-weight: 700; fill: #fff; }
+      .judul { font-size: 15px; font-weight: 700; fill: #1f2933; }
+      .isi { font-size: 12.5px; fill: #1f2933; }
+      .kecil { font-size: 11px; fill: #52606d; }
+      .garis { stroke: #444; stroke-width: 1.8; fill: none; marker-end: url(#panah); }
+    </style>
+  </defs>
+  <rect width="1000" height="700" fill="#ffffff"/>
+  <text x="500" y="32" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2933">Arsitektur hibrida edge–cloud: Monitoring Beban Kerja Fisiologis Pekerja Agroindustri</text>
+
+  <!-- Label lapisan -->
+  <rect x="20" y="60" width="120" height="100" rx="6" fill="#3E7CB1"/><text x="80" y="110" text-anchor="middle" class="lapis">Perception</text><text x="80" y="128" text-anchor="middle" class="lapis" font-weight="400">IoT</text>
+  <rect x="20" y="185" width="120" height="250" rx="6" fill="#2F8F5B"/><text x="80" y="300" text-anchor="middle" class="lapis">Processing</text><text x="80" y="318" text-anchor="middle" class="lapis" font-weight="400">Edge + TinyML</text>
+  <rect x="20" y="455" width="120" height="70" rx="6" fill="#B7791F"/><text x="80" y="487" text-anchor="middle" class="lapis">Network</text><text x="80" y="505" text-anchor="middle" class="lapis" font-weight="400">IoT</text>
+  <rect x="20" y="535" width="120" height="145" rx="6" fill="#7B4EA3"/><text x="80" y="600" text-anchor="middle" class="lapis">Application</text><text x="80" y="618" text-anchor="middle" class="lapis" font-weight="400">IoT</text>
+
+  <!-- Perception -->
+  <rect x="160" y="60" width="330" height="100" rx="8" fill="#EAF2FA" stroke="#3E7CB1"/>
+  <text x="175" y="85" class="judul">MAX30102 (jari pekerja)</text>
+  <text x="175" y="107" class="isi">Sinyal IR &amp; Red mentah, 50 sampel/detik</text>
+  <text x="175" y="127" class="isi">I2C bus Wire (GPIO21/22), 100 kHz</text>
+  <text x="175" y="150" class="kecil">±4.500 byte data mentah per sesi 15 detik</text>
+  <rect x="650" y="60" width="330" height="100" rx="8" fill="#EAF2FA" stroke="#3E7CB1"/>
+  <text x="665" y="85" class="judul">OLED SSD1306 128×64</text>
+  <text x="665" y="107" class="isi">Keputusan langsung: AMAN / WASPADA /</text>
+  <text x="665" y="125" class="isi">TIDAK AMAN + alasan singkat (≤ 21 karakter)</text>
+  <text x="665" y="148" class="kecil">I2C bus Wire1 (GPIO18/19), tanpa internet</text>
+
+  <!-- Edge -->
+  <rect x="160" y="185" width="820" height="250" rx="8" fill="#EAF6EF" stroke="#2F8F5B"/>
+  <text x="175" y="210" class="judul">ESP32 DevKit V1 = perangkat edge (semua komputasi dari sinyal mentah sampai keputusan)</text>
+  <g class="isi">
+    <rect x="175" y="225" width="250" height="62" rx="6" fill="#fff" stroke="#2F8F5B"/>
+    <text x="185" y="245" font-weight="700">1. Olah sinyal (pengolahan.h)</text>
+    <text x="185" y="263">baseline, deteksi puncak, autokorelasi</text>
+    <text x="185" y="279">→ BPM, SpO2, PI tiap 1 detik</text>
+    <rect x="445" y="225" width="250" height="62" rx="6" fill="#fff" stroke="#2F8F5B"/>
+    <text x="455" y="245" font-weight="700">2. Ekstraksi fitur (fitur.h)</text>
+    <text x="455" y="263">sesi 15 dtk: bpm, bpm_sd,</text>
+    <text x="455" y="279">delta_bpm, PI, n_valid</text>
+    <rect x="715" y="225" width="250" height="62" rx="6" fill="#fff" stroke="#2F8F5B"/>
+    <text x="725" y="245" font-weight="700">3. TinyML (klasifikasi.h)</text>
+    <text x="725" y="263">pohon keputusan hasil latih PAMAP2</text>
+    <text x="725" y="279">→ RINGAN / SEDANG / BERAT</text>
+    <rect x="175" y="305" width="250" height="62" rx="6" fill="#fff" stroke="#2F8F5B"/>
+    <text x="185" y="325" font-weight="700">6. Antrean offline (antrean.h)</text>
+    <text x="185" y="343">LittleFS, 50 sesi, tulis atomik</text>
+    <text x="185" y="359">kirim ulang saat Wi-Fi kembali</text>
+    <rect x="445" y="305" width="250" height="62" rx="6" fill="#fff" stroke="#2F8F5B"/>
+    <text x="455" y="325" font-weight="700">5. Tampil OLED (tampilan.h)</text>
+    <text x="455" y="343">langsung, tanpa menunggu internet</text>
+    <text x="455" y="359">bar TERKIRIM / DISIMPAN</text>
+    <rect x="715" y="305" width="250" height="62" rx="6" fill="#fff" stroke="#2F8F5B"/>
+    <text x="725" y="325" font-weight="700">4. Keputusan (keputusan.h)</text>
+    <text x="725" y="343">prediksi ML + SpO2 (WHO) + BPM</text>
+    <text x="725" y="359">+ %CVL → status keselamatan</text>
+  </g>
+  <path d="M425,256 H443" class="garis"/>
+  <path d="M695,256 H713" class="garis"/>
+  <path d="M840,287 V303" class="garis"/>
+  <path d="M715,336 H697" class="garis"/>
+  <path d="M445,336 H427" class="garis"/>
+  <text x="445" y="386" class="kecil">Mesin keadaan: MENUNGGU → PEMANASAN 5 dtk → MENGUKUR 15 dtk → INFERENSI → HASIL</text>
+  <text x="445" y="399" class="kecil">(GAGAL / SENSOR_PUTUS dengan pemulihan otomatis).</text>
+  <text x="445" y="412" class="kecil">Proses jaringan yang memblokir hanya berjalan saat TIDAK ada jari di sensor.</text>
+  <text x="445" y="425" class="kecil">Ke cloud hanya ringkasan sesi (JSON ±310 byte), bukan ribuan sampel → hemat bandwidth.</text>
+
+  <!-- Panah perception→edge, edge→OLED -->
+  <path d="M325,160 V183" class="garis"/>
+  <path d="M815,183 V162" class="garis"/>
+
+  <!-- Network -->
+  <rect x="160" y="455" width="400" height="70" rx="8" fill="#FBF3E4" stroke="#B7791F"/>
+  <text x="175" y="479" class="judul">Wi-Fi 2,4 GHz → protokol Blynk (TCP)</text>
+  <text x="175" y="501" class="isi">nilai per detik + hasil sesi, warna status, event</text>
+  <text x="175" y="517" class="kecil">jaringan.h · kirim_blynk.h</text>
+  <rect x="580" y="455" width="400" height="70" rx="8" fill="#FBF3E4" stroke="#B7791F"/>
+  <text x="595" y="479" class="judul">Wi-Fi 2,4 GHz → HTTPS POST JSON</text>
+  <text x="595" y="501" class="isi">ke Google Apps Script Web App (doPost)</text>
+  <text x="595" y="517" class="kecil">kirim_sheets.h · 200/302 = berhasil · cegah duplikat di server</text>
+  <path d="M300,367 V453" class="garis"/>
+  <path d="M410,367 V445 H760 V453" class="garis"/>
+
+  <!-- Application -->
+  <rect x="160" y="535" width="400" height="145" rx="8" fill="#F3EDF8" stroke="#7B4EA3"/>
+  <text x="175" y="559" class="judul">Dashboard Blynk (web + HP) — real-time</text>
+  <text x="175" y="581" class="isi">Gauge BPM, SpO2, %CVL · label status berwarna</text>
+  <text x="175" y="599" class="isi">Intensitas beban kerja (prediksi TinyML perangkat)</text>
+  <text x="175" y="617" class="isi">Notifikasi HP saat TIDAK AMAN</text>
+  <text x="175" y="640" class="kecil">Riwayat bawaan paket gratis: 1 minggu</text>
+  <rect x="580" y="535" width="400" height="145" rx="8" fill="#F3EDF8" stroke="#7B4EA3"/>
+  <text x="595" y="559" class="judul">Google Sheets — basis data LIFETIME</text>
+  <text x="595" y="581" class="isi">Lembar Data: satu baris per sesi, selamanya</text>
+  <text x="595" y="599" class="isi">Lembar Ringkasan: tabel + 3 grafik otomatis</text>
+  <text x="595" y="617" class="isi">Google Colab: notebook analisis riwayat (pandas)</text>
+  <text x="595" y="640" class="kecil">Cloud hanya menyimpan &amp; menampilkan; tidak menghitung ulang model</text>
+  <path d="M360,525 V533" class="garis"/>
+  <path d="M780,525 V533" class="garis"/>
+  <text x="500" y="696" text-anchor="middle" class="kecil">Model dilatih offline di Google Colab dengan dataset publik PAMAP2 (Reiss, 2012) → diekspor otomatis ke klasifikasi.h → dijalankan di ESP32.</text>
+</svg>
