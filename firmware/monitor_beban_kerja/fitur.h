@@ -49,8 +49,11 @@ constexpr uint8_t TERKIRIM_SEMUA  = TERKIRIM_BLYNK | TERKIRIM_SHEETS;
 // Salin string dengan aman (selalu diakhiri '\0')
 inline void salinTeks(char* tujuan, size_t ukuran, const char* sumber) {
   if (ukuran == 0) return;
-  strncpy(tujuan, sumber ? sumber : "", ukuran - 1);
-  tujuan[ukuran - 1] = '\0';
+  if (!sumber) sumber = "";
+  size_t n = 0;
+  while (n < ukuran - 1 && sumber[n]) n++;
+  memmove(tujuan, sumber, n);
+  tujuan[n] = '\0';
 }
 
 // Pengumpul hasil per detik selama satu sesi

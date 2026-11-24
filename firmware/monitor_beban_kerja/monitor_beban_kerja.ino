@@ -5,7 +5,7 @@
 // Lapisan (satu file .h = satu tanggung jawab):
 //   perception : sensor_max30102.h, tampilan.h
 //   edge       : pengolahan.h → fitur.h → klasifikasi.h (TinyML) → keputusan.h, pekerja.h
-//   network    : jaringan.h, antrean.h, kirim_blynk.h, kirim_sheets.h   (Fase 3–4)
+//   network    : jaringan.h, antrean.h (offline), kirim_blynk.h, kirim_sheets.h
 // File ini berisi kelas Monitor (mesin keadaan) + setup()/loop().
 // =====================================================================
 #include "config.h"
@@ -17,10 +17,17 @@
 #include "klasifikasi.h"
 #include "keputusan.h"
 #include "pekerja.h"
+#include "jaringan.h"
+#include "antrean.h"
+#include "kirim_blynk.h"
+#include "kirim_sheets.h"
 
 SensorMax30102 sensor;
 Tampilan tampilan;
 ManajerPekerja pekerja;
+Jaringan jaringan;
+PenyimpananLittleFS penyimpanan;
+Antrean antrean;
 
 // ---------------------------------------------------------------------
 // Kelas Monitor: mesin keadaan pengukuran (bagian 6.2)
@@ -105,6 +112,7 @@ class Monitor {
     return nama[keadaan_];
   }
   bool jariAda() const { return jariAda_; }
+  uint32_t waktuJariLepas() const { return tJariLepas_; }
   uint32_t nomorSesi() const { return nomorSesi_; }
   uint32_t waktuAnalisisRataUs() const { return nAnalisis_ ? (uint32_t)(jumUsAnalisis_ / nAnalisis_) : 0; }
   uint32_t waktuAnalisisMaksUs() const { return maksUsAnalisis_; }
@@ -273,11 +281,25 @@ void cetakInfo() {
   Serial.printf("Keadaan       : %s, jari %s\n", monitor.namaKeadaan(), monitor.jariAda() ? "ada" : "tidak ada");
   Serial.printf("Sensor        : %s, luapan FIFO %lu\n", sensor.putus() ? "PUTUS" : "OK", (unsigned long)sensor.jumlahLuapan());
   Serial.printf("OLED          : %s\n", tampilan.siap() ? "OK" : "PUTUS");
+  Serial.printf("Wi-Fi         : %s%s\n", jaringan.wifiOk() ? "tersambung" : "putus", jaringan.wifiOk() ? "" : " (pastikan 2,4 GHz)");
+  Serial.printf("Jam NTP       : %s\n", Jaringan::jamSiap() ? "tersinkron" : "belum");
+  Serial.printf("Blynk         : %s (aktif %d, datastream lengkap %d)\n", kirimBlynk.tersambung() ? "tersambung" : "putus", BLYNK_AKTIF, BLYNK_DATASTREAM_LENGKAP);
+  Serial.printf("Sheets        : aktif %d, HTTP terakhir %d (%lu ms), jeda ulang %lu ms\n", SHEETS_AKTIF, kirimSheets.kodeTerakhir, (unsigned long)kirimSheets.msTerakhir, (unsigned long)antrean.jedaSheetsSekarangMs(millis()));
+  Serial.printf("Antrean       : %d entri (belum Blynk %d, belum Sheets %d), hilang %lu\n", antrean.jumlah(), antrean.jumlahBelum(TERKIRIM_BLYNK), antrean.jumlahBelum(TERKIRIM_SHEETS), (unsigned long)antrean.hilang());
   Serial.printf("Model TinyML  : %s, %d simpul\n", VERSI_MODEL, JUMLAH_SIMPUL_MODEL);
   Serial.printf("Inferensi     : %.2f us rata-rata (1000 panggilan), sesi terakhir %lu us\n", ukurWaktuInferensiUs(), (unsigned long)monitor.waktuInferensiTerakhirUs());
   Serial.printf("Olah sinyal   : %lu us rata-rata, %lu us maks per detik\n", (unsigned long)monitor.waktuAnalisisRataUs(), (unsigned long)monitor.waktuAnalisisMaksUs());
-  Serial.printf("Data mentah   : %lu byte per sesi\n", (unsigned long)BYTE_MENTAH_PER_SESI);
+  Serial.printf("Data          : mentah %lu byte/sesi vs JSON terakhir %u byte\n", (unsigned long)BYTE_MENTAH_PER_SESI, (unsigned)kirimSheets.byteJsonTerakhir);
   Serial.printf("Memori bebas  : %lu byte\n", (unsigned long)ESP.getFreeHeap());
+}
+
+void cetakAntrean() {
+  Serial.printf("Antrean: %d entri, hilang %lu\n", antrean.jumlah(), (unsigned long)antrean.hilang());
+  for (int i = 0; i < antrean.jumlah(); i++) {
+    const RingkasanSesi& e = antrean.ambil(i);
+    Serial.printf("  %2d. %-20s %s bpm %.1f %-7s Blynk:%s Sheets:%s\n", i + 1, e.id, e.pekerja, e.bpm,
+                  e.prediksi, (e.terkirim & TERKIRIM_BLYNK) ? "ok" : "--", (e.terkirim & TERKIRIM_SHEETS) ? "ok" : "--");
+  }
 }
 
 void prosesPerintah(char* baris) {
@@ -299,6 +321,8 @@ void prosesPerintah(char* baris) {
     } else Serial.println(F("Label: ringan | sedang | berat | -"));
   } else if (!strcmp(cmd, "info")) {
     cetakInfo();
+  } else if (!strcmp(cmd, "antrean")) {
+    cetakAntrean();
   } else {
     cetakBantuan();
   }
@@ -313,16 +337,56 @@ void bacaSerial() {
   }
 }
 
+// ---------- Penghubung antrean <-> tujuan (pointer fungsi) ----------
+bool blynkSiap() { return kirimBlynk.tersambung(); }
+HasilKirim kirimKeBlynk(const RingkasanSesi& r) { return kirimBlynk.kirimSesi(r); }
+bool sheetsSiap() { return jaringan.wifiOk(); }
+HasilKirim kirimKeSheets(const RingkasanSesi& r) { return kirimSheets.kirim(r); }
+void pilihPekerjaDariBlynk(int i) {
+  if (pekerja.pilih(i)) Serial.printf("Pekerja aktif (Blynk): %s\n", pekerja.aktif().kode);
+}
+
+// Setelah proses jaringan/flash yang memblokir: kosongkan FIFO, pemanasan dari awal
+void setelahBlokir() {
+  sensor.kosongkanFifo();
+  monitor.setelahBlokir();
+}
+
+// Pesan sementara TERKIRIM / DISIMPAN untuk sesi terakhir (bagian 8)
+char idPesan[24] = "";
+
+void perbaruiPesanKirim(const HasilPutaran& h) {
+  if (!idPesan[0] || monitor.keadaan() != K_HASIL || monitor.jariAda()) return;
+  if (antrean.cariId(idPesan) < 0) { monitor.tampilkanPesanBar("TERKIRIM", 1500); idPesan[0] = 0; return; }
+  const bool sudahDicoba = h.dicoba && !strcmp(h.id, idPesan);
+  const bool lamaMenunggu = millis() - monitor.waktuJariLepas() > 6000;
+  if (sudahDicoba || !jaringan.wifiOk() || lamaMenunggu) { monitor.tampilkanPesanBar("DISIMPAN", 1500); idPesan[0] = 0; }
+}
+
 void setup() {
   Serial.begin(115200);
   delay(200);
-  Serial.println(F("\nMonitor Beban Kerja — edge + TinyML"));
+  Serial.println(F("\nMonitor Beban Kerja - edge + TinyML + IoT"));
   Wire.begin(PIN_SDA_SENSOR, PIN_SCL_SENSOR, FREKUENSI_I2C);
   Wire1.begin(PIN_SDA_OLED, PIN_SCL_OLED, FREKUENSI_I2C);
   pekerja.mulai();
   if (!tampilan.mulai(Wire1, ALAMAT_OLED)) Serial.println(F("OLED tidak terbaca (cek kabel / alamat)"));
   if (!sensor.mulai(Wire)) Serial.println(F("MAX30102 tidak terbaca (cek kabel)"));
+  if (!penyimpanan.mulai()) Serial.println(F("LittleFS gagal; antrean hanya di RAM"));
+  uint8_t tujuanAktif = 0;
+  if (BLYNK_AKTIF) tujuanAktif |= TERKIRIM_BLYNK;
+  if (SHEETS_AKTIF) tujuanAktif |= TERKIRIM_SHEETS;
+  antrean.mulai(&penyimpanan, tujuanAktif);
+  TujuanKirim tb; tb.siap = blynkSiap; tb.kirim = kirimKeBlynk; tb.memblokir = false;
+  TujuanKirim ts; ts.siap = sheetsSiap; ts.kirim = kirimKeSheets; ts.memblokir = true;
+  antrean.aturTujuan(tb, ts);
+  Serial.printf("Antrean dimuat: %d entri\n", antrean.jumlah());
+  jaringan.mulai();
+  kirimBlynk.saatPilihPekerja = pilihPekerjaDariBlynk;
+  kirimBlynk.mulai();
+  monitor.sumberWaktu = Jaringan::epoch;
   monitor.mulai();
+  setelahBlokir();
   cetakBantuan();
   Serial.println(HEADER_CSV_SESI);
 }
@@ -330,13 +394,51 @@ void setup() {
 void loop() {
   sensor.bacaFifo();            // selalu, tiap putaran
   monitor.perbarui();           // mesin keadaan + pengolahan per detik
-  tampilan.perbarui();          // maks ±10 fps
+  tampilan.perbarui();          // maks +-10 fps
+  jaringan.perbarui(monitor.bolehJaringanBerat());   // cek Wi-Fi tanpa memblokir
+  kirimBlynk.perbarui();        // Blynk.run() hanya jika tersambung
   bacaSerial();
 
+  // Nilai sementara tiap detik saat mengukur -> Blynk (cepat)
+  float bpm, spo2; uint8_t detik;
+  if (monitor.ambilDetikBaru(bpm, spo2, detik)) kirimBlynk.kirimDetik(bpm, spo2, detik);
+
+  // Sesi selesai: Serial CSV -> antrean (SELALU) -> Blynk langsung jika tersambung
   RingkasanSesi r;
   if (monitor.ambilSesiBaru(r)) {
     char baris[200];
     formatBarisCsv(r, baris, sizeof(baris));
     Serial.println(baris);
+    if (!antrean.tambah(r)) Serial.println(F("PERINGATAN: antrean gagal ditulis ke flash"));
+    salinTeks(idPesan, sizeof(idPesan), r.id);
+    const int idx = antrean.cariId(r.id);
+    if (idx >= 0 && kirimBlynk.kirimSesi(r) == KIRIM_OK) antrean.tandai(idx, TERKIRIM_BLYNK);
+    setelahBlokir();            // penulisan flash; jari masih menempel (keadaan HASIL)
+  }
+
+  HasilPutaran h;
+  if (monitor.bolehJaringanBerat()) {   // true hanya saat tidak ada jari
+    if (kirimBlynk.cobaSambung(jaringan.wifiOk())) setelahBlokir();
+    h = antrean.kirimSatuEntri(millis());   // maks 1 entri per 2 detik
+    if (h.memblokir) setelahBlokir();
+  }
+  perbaruiPesanKirim(h);
+
+  // Status jaringan di layar & Blynk V5 (tiap 1 detik)
+  static uint32_t tStatus = 0;
+  if (millis() - tStatus >= 1000) {
+    tStatus = millis();
+    monitor.aturStatusJaringan(jaringan.wifiOk(), kirimBlynk.tersambung(), (uint8_t)antrean.jumlah());
+    static uint8_t keadaanInfo = 255;
+    static int antreanInfo = -1;
+    const int belum = antrean.jumlahBelum(TERKIRIM_SHEETS);
+    if (monitor.keadaan() == K_MENUNGGU && (keadaanInfo != K_MENUNGGU || antreanInfo != belum)) {
+      char info[40];
+      if (belum > 0) snprintf(info, sizeof(info), "Antrean Sheets: %d", belum);
+      else snprintf(info, sizeof(info), "Menunggu jari");
+      kirimBlynk.kirimInfo(info);
+      antreanInfo = belum;
+    }
+    keadaanInfo = monitor.keadaan();
   }
 }
