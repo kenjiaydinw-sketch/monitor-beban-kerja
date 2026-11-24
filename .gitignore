@@ -1,0 +1,22 @@
+# Rahasia (JANGAN diunggah)
+config.h
+RAHASIA.local.md
+*.local.md
+
+# Data mentah PAMAP2 dan arsip
+*.zip
+PAMAP2_Dataset/
+ml/hasil_colab/
+ml/data_mentah/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Hasil build & uji
+build/
+firmware/test/bin/
+*.exe
+*.o
