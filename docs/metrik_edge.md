@@ -1,6 +1,6 @@
 # Metrik Edge Computing dan TinyML
 
-Metrik wajib bagian 4.3 CLAUDE.md. Angka diisi dari hasil pengukuran sebenarnya; yang belum terukur ditandai **[menunggu]**.
+Metrik wajib bagian 4.3 CLAUDE.md. Semua angka diisi dari hasil pengukuran sebenarnya (25 Nov 2026).
 
 ## 1. Rasio reduksi data (dihitung dari kode)
 
@@ -44,4 +44,4 @@ Prosedur: matikan hotspot/router → ambil 3 sesi (OLED menampilkan `DISIMPAN`, 
 | Uji di komputer (mock): 3 sesi offline, kiriman ke-2 gagal, kiriman ke-3 "diproses server tetapi klien timeout" | 3 baris tersimpan, urutan benar, 1 kiriman ulang ditolak server sebagai `DUPLIKAT` (`firmware/test/uji_antrean.cpp`) |
 | Uji mati listrik di tengah penulisan antrean (14 titik potong) | file antrean tetap valid, isi sebelum gagal utuh |
 | Kejadian nyata di perangkat (25 Nov 2026): 3 sesi diukur sebelum URL Sheets tersedia, alat dinyalakan ulang beberapa kali | antrean LittleFS bertahan (`Antrean dimuat: 3 entri` setelah upload ulang), lalu ketiganya terkirim: 1 `DUPLIKAT` (sudah masuk saat percobaan yang terbaca HTTP 400), 2 `TERSIMPAN`; antrean 0, hilang 0, tanpa baris ganda di Sheets |
-| Uji formal Wi-Fi dimatikan (3 sesi) | **[menunggu sesi pengukuran dengan pengguna]** |
+| **Uji formal di perangkat (25 Nov 2026)**: hotspot dimatikan pengguna, 3 sesi diukur (`MBK01-16-1..3`, waktu perangkat 08.46, 08.48, 08.48), hotspot dinyalakan lagi | ketiganya masuk Sheets pada **08.49** (waktu server), urutan benar, **tanpa duplikat**, antrean 0, hilang 0. Kolom `waktu_perangkat` tetap menunjukkan waktu pengukuran sebenarnya → **LULUS** |

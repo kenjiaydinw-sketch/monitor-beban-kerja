@@ -17,6 +17,7 @@
 #include "klasifikasi.h"
 #include "keputusan.h"
 #include "pekerja.h"
+#include "riwayat_reset.h"
 #include "jaringan.h"
 #include "antrean.h"
 #include "kirim_blynk.h"
@@ -28,6 +29,7 @@ ManajerPekerja pekerja;
 Jaringan jaringan;
 PenyimpananLittleFS penyimpanan;
 Antrean antrean;
+bool cetakDetail = false;   // perintah Serial `detail`: hasil olah sinyal per detik
 
 // ---------------------------------------------------------------------
 // Kelas Monitor: mesin keadaan pengukuran (bagian 6.2)
@@ -195,6 +197,10 @@ class Monitor {
     filter_.masukkan(h);
     kumpul_.tambah(h);
     detik_++;
+    // Perintah Serial `detail`: cetak hasil olah sinyal per detik (untuk validasi alat)
+    if (cetakDetail)
+      Serial.printf("DETIK,%d,%s,bpm=%.1f,spo2=%.1f,pi=%.2f,kor=%.2f,alasan=%u\n", detik_,
+                    h.valid ? "valid" : "tidak", h.bpm, h.spo2, h.pi, h.korelasi, (unsigned)h.alasan);
     layar_.bpm = filter_.bpm();
     layar_.spo2 = filter_.spo2();
     layar_.detikUkur = detik_;
@@ -257,7 +263,7 @@ Monitor monitor;
 // Perintah Serial (bagian 7.3)
 // ---------------------------------------------------------------------
 void cetakBantuan() {
-  Serial.println(F("Perintah: pekerja P01 | istirahat 68 | label ringan|sedang|berat|- | info | antrean | bantuan"));
+  Serial.println(F("Perintah: pekerja P01 | istirahat 68 | label ringan|sedang|berat|- | info | antrean | detail | bantuan"));
 }
 
 // Waktu inferensi rata-rata dari 1.000 panggilan prediksiBeban (bagian 4.3)
@@ -291,6 +297,7 @@ void cetakInfo() {
   Serial.printf("Olah sinyal   : %lu us rata-rata, %lu us maks per detik\n", (unsigned long)monitor.waktuAnalisisRataUs(), (unsigned long)monitor.waktuAnalisisMaksUs());
   Serial.printf("Data          : mentah %lu byte/sesi vs JSON terakhir %u byte\n", (unsigned long)BYTE_MENTAH_PER_SESI, (unsigned)kirimSheets.byteJsonTerakhir);
   Serial.printf("Memori bebas  : %lu byte\n", (unsigned long)ESP.getFreeHeap());
+  riwayatReset.cetak();
 }
 
 void cetakAntrean() {
@@ -323,6 +330,9 @@ void prosesPerintah(char* baris) {
     cetakInfo();
   } else if (!strcmp(cmd, "antrean")) {
     cetakAntrean();
+  } else if (!strcmp(cmd, "detail")) {
+    cetakDetail = !cetakDetail;
+    Serial.printf("Detail per detik: %s\n", cetakDetail ? "NYALA" : "MATI");
   } else {
     cetakBantuan();
   }
@@ -370,6 +380,9 @@ void setup() {
   Wire.begin(PIN_SDA_SENSOR, PIN_SCL_SENSOR, FREKUENSI_I2C);
   Wire1.begin(PIN_SDA_OLED, PIN_SCL_OLED, FREKUENSI_I2C);
   pekerja.mulai();
+  riwayatReset.catat(pekerja.nomorBoot());
+  Serial.printf("Boot ke-%lu, alasan reset: %s\n", (unsigned long)pekerja.nomorBoot(),
+                namaAlasanReset(riwayatReset.alasanKini()));
   if (!tampilan.mulai(Wire1, ALAMAT_OLED)) Serial.println(F("OLED tidak terbaca (cek kabel / alamat)"));
   if (!sensor.mulai(Wire)) Serial.println(F("MAX30102 tidak terbaca (cek kabel)"));
   if (!penyimpanan.mulai()) Serial.println(F("LittleFS gagal; antrean hanya di RAM"));
