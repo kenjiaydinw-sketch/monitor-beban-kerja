@@ -321,7 +321,10 @@ void prosesPerintah(char* baris) {
   for (char* c = cmd; *c; c++) *c = (char)tolower(*c);
   if (!strcmp(cmd, "pekerja") && arg) {
     const int i = ManajerPekerja::cariKode(arg);
-    if (i >= 0 && pekerja.pilih(i)) Serial.printf("Pekerja aktif: %s\n", pekerja.aktif().kode);
+    if (i >= 0 && pekerja.pilih(i)) {
+      Serial.printf("Pekerja aktif: %s\n", pekerja.aktif().kode);
+      kirimBlynk.laporkanPekerja(i);   // samakan Menu V6 di dashboard
+    }
     else Serial.println(F("Kode pekerja tidak ada di config.h"));
   } else if (!strcmp(cmd, "istirahat") && arg) {
     const float dn = atof(arg);

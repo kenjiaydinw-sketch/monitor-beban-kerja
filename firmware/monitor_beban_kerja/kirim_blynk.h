@@ -91,6 +91,21 @@ class KirimBlynk {
 #endif
   }
 
+  // Pekerja dipilih lewat Serial → laporkan ke Menu V6 agar server ikut berubah.
+  // Tanpa ini, syncVirtual(V6) saat tersambung ulang mengembalikan pilihan lama
+  // di dashboard dan menimpa pilihan Serial (sesi bisa tercatat atas nama pekerja lain).
+  void laporkanPekerja(int indeks) {
+#if BLYNK_AKTIF && BLYNK_DATASTREAM_LENGKAP
+    if (Blynk.connected()) { Blynk.virtualWrite(V6, indeks); pekerjaTertunda_ = -1; }
+    else pekerjaTertunda_ = indeks;          // dikirim saat tersambung (lihat BLYNK_CONNECTED)
+#else
+    (void)indeks;
+#endif
+  }
+
+  // Dipanggil BLYNK_CONNECTED: -1 jika tidak ada pilihan Serial yang belum terkirim
+  int ambilPekerjaTertunda() { const int i = pekerjaTertunda_; pekerjaTertunda_ = -1; return i; }
+
   void kirimInfo(const char* teks) {
 #if BLYNK_AKTIF && BLYNK_DATASTREAM_LENGKAP
     if (Blynk.connected()) Blynk.virtualWrite(V5, teks);
@@ -140,6 +155,7 @@ class KirimBlynk {
  private:
   bool sudahCoba_ = false;
   uint32_t tCoba_ = 0;
+  int pekerjaTertunda_ = -1;
 };
 
 KirimBlynk kirimBlynk;
@@ -147,7 +163,11 @@ KirimBlynk kirimBlynk;
 #if BLYNK_AKTIF
 BLYNK_CONNECTED() {
 #if BLYNK_DATASTREAM_LENGKAP
-  Blynk.syncVirtual(V6);       // ambil pilihan pekerja terakhir dari server
+  // Pilihan Serial yang belum terkirim lebih baru → kirim ke server.
+  // Jika tidak ada, ambil pilihan terakhir dari dashboard.
+  const int tertunda = kirimBlynk.ambilPekerjaTertunda();
+  if (tertunda >= 0) Blynk.virtualWrite(V6, tertunda);
+  else Blynk.syncVirtual(V6);
 #endif
 }
 
