@@ -1,0 +1,21 @@
+set_fitur,model,akurasi,presisi_macro,recall_macro,f1_macro
+1: bpm,Baseline (most frequent),0.4508,0.1503,0.3333,0.2071
+1: bpm,Logistic Regression,0.7422,0.6911,0.7281,0.7022
+1: bpm,Decision Tree (depth 3),0.8159,0.7823,0.7642,0.7714
+1: bpm,Decision Tree (depth 4),0.7878,0.7342,0.7463,0.7390
+1: bpm,"Random Forest (200, depth 6)",0.7710,0.7245,0.7218,0.7229
+2: bpm + bpm_sd,Baseline (most frequent),0.4508,0.1503,0.3333,0.2071
+2: bpm + bpm_sd,Logistic Regression,0.7998,0.7662,0.8060,0.7810
+2: bpm + bpm_sd,Decision Tree (depth 3),0.8175,0.7782,0.8198,0.7916
+2: bpm + bpm_sd,Decision Tree (depth 4),0.8215,0.7839,0.8123,0.7937
+2: bpm + bpm_sd,"Random Forest (200, depth 6)",0.8383,0.8176,0.8164,0.8166
+3a: delta_bpm,Baseline (most frequent),0.4508,0.1503,0.3333,0.2071
+3a: delta_bpm,Logistic Regression,0.7886,0.7319,0.7634,0.7423
+3a: delta_bpm,Decision Tree (depth 3),0.7950,0.7423,0.7600,0.7498
+3a: delta_bpm,Decision Tree (depth 4),0.7918,0.7368,0.7517,0.7433
+3a: delta_bpm,"Random Forest (200, depth 6)",0.8070,0.7567,0.7541,0.7553
+3b: delta_bpm + bpm_sd,Baseline (most frequent),0.4508,0.1503,0.3333,0.2071
+3b: delta_bpm + bpm_sd,Logistic Regression,0.8175,0.7742,0.8214,0.7889
+3b: delta_bpm + bpm_sd,Decision Tree (depth 3),0.7862,0.7399,0.7934,0.7517
+3b: delta_bpm + bpm_sd,Decision Tree (depth 4),0.8303,0.7909,0.8126,0.8003
+3b: delta_bpm + bpm_sd,"Random Forest (200, depth 6)",0.8319,0.7990,0.8135,0.8056
