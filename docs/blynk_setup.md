@@ -30,7 +30,9 @@ Klik *Done*.
 | V8 | Kategori SpO2 | String | – | – | – | Tambahan |
 | V9 | Kualitas Sinyal (PI) | Double | % | 0–10 | #.## | Tambahan |
 
-- Untuk V0, V1, V4, V9 aktifkan **Save raw data / history** (default) agar grafik riwayat terisi.
+- **Penting (konsol Blynk versi 2026):** bagian *History* pada form datastream bawaannya **"Last Value"**, artinya riwayat **tidak disimpan** dan Chart akan kosong. Untuk V0, V1, dan V4 pilih **"1 Minute AVG"** (opsi *High-Resolution (RAW)* bertanda oranye = paket berbayar).
+- Satuan BPM belum ada di daftar bawaan: ketik `BPM` di kolom *Unit* lalu pilih *Create new unit: BPM*. Untuk V1, V4, V9 pilih satuan bawaan **Percentage (%)**.
+- Nama datastream (*Datastream name*) tidak boleh berisi tanda kurung. Tulis `Intensitas Beban Kerja ML` dan `Kualitas Sinyal PI`, lalu isi **Display Name** dengan versi bertanda kurung.
 - Coba buat datastream ke-6 (V5). **Jika Blynk menolak**, akun Anda dibatasi 5 datastream: biarkan `#define BLYNK_DATASTREAM_LENGKAP 0` di `config.h`. Jika berhasil, buat V5–V9 lalu ubah menjadi `1`.
 
 ## 4. Buat event notifikasi
@@ -38,7 +40,7 @@ Klik *Done*.
 - Event name: **Tidak Aman**, Event code: **`tidak_aman`** (harus sama persis)
 - Type: **Critical**
 - Tab *Notifications*: aktifkan *Enable notifications* → *Push notifications* ke pemilik perangkat.
-- Batasi: *Limit* 1 notifikasi per menit (opsional).
+- Bagian *Limits*: ubah "Event will be sent to user only once per" dari **1 hour** (bawaan) menjadi **1 minute**. Dengan bawaan 1 jam, sesi TIDAK AMAN kedua dalam satu jam tidak akan memunculkan notifikasi.
 
 Firmware mengirim satu event per sesi TIDAK AMAN, misalnya `P02: Perlu tindakan segera (BPM 165, SpO2 96%)`.
 
@@ -51,7 +53,11 @@ Firmware mengirim satu event per sesi TIDAK AMAN, misalnya `P02: Perlu tindakan 
 5. (Tambahan) **Menu "Pilih Pekerja"** (V6, item P01, P02, P03), label V7 & V8, nilai V9.
 6. Status online/offline perangkat tampil otomatis di bagian atas dashboard.
 
-Klik *Save*.
+Cara mengatur zona warna gauge: aktifkan *Change color based on value* → klik ikon pensil di samping bar gradien → klik bar untuk menambah titik warna → isi angka di kotak `≥` dan pilih warna dari palet → klik ikon *Switch gradient type* agar batas zona tegas (bukan gradasi halus). Bar teks bertingkat yang dipakai: Detak `≥40` merah, `≥50` oranye, `≥60` hijau, `≥101` oranye; SpO2 `≥80` merah, `≥91` oranye, `≥95` hijau; %CVL `≥0` hijau, `≥30` oranye, `≥60` merah.
+
+Untuk Chart pakai widget **Custom Chart** (bisa berisi hingga 6 datastream sekaligus).
+
+Klik **Save And Apply** (perubahan template langsung diterapkan ke device).
 
 ## 6. Mobile dashboard (di aplikasi Blynk IoT di HP)
 Pasang **Blynk IoT** dari Play Store/App Store → login dengan akun yang sama → buka template **Monitor Beban Kerja** (ikon kunci inggris) → tambahkan widget dengan susunan seperti web dashboard (Gauge V0, V1, V4; Value/Label V2, V3; SuperChart V0, V1, V4). Izinkan notifikasi dari aplikasi Blynk agar event `tidak_aman` muncul di HP.
