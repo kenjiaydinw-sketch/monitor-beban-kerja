@@ -1,0 +1,24 @@
+id,waktu_server,waktu_perangkat,pekerja,label,bpm,spo2,bpm_sd,delta_bpm,pi,n_valid,prediksi,cvl,status,alasan,versi_model,waktu
+MBK01-5-2,2026-11-25 08:06:25,2026-11-25 07:28:42,P01,-,69.5,99.0,3.59,-3.3,0.23,13,ringan,,AMAN,Saturasi oksigen normal,sementara-v0,2026-11-25 07:28:42
+MBK01-5-3,2026-11-25 08:06:31,2026-11-25 07:30:58,P01,-,70.6,98.2,4.1,1.1,0.28,8,ringan,0.9,AMAN,Saturasi oksigen normal,sementara-v0,2026-11-25 07:30:58
+MBK01-5-1,2026-11-25 08:02:39,,P01,-,72.8,99.8,5.12,,0.25,15,ringan,,AMAN,Saturasi oksigen normal,sementara-v0,2026-11-25 08:02:39
+MBK01-13-1,2026-11-25 08:07:49,2026-11-25 08:07:41,P01,-,74.7,99.7,3.73,5.2,0.53,14,ringan,4.0,AMAN,Saturasi oksigen normal,sementara-v0,2026-11-25 08:07:41
+MBK01-16-1,2026-11-25 08:49:26,2026-11-25 08:46:21,P01,-,71.7,99.1,3.38,2.2,0.5,10,ringan,1.7,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 08:46:21
+MBK01-16-2,2026-11-25 08:49:32,2026-11-25 08:48:28,P01,-,72.9,99.0,4.23,3.4,0.36,11,ringan,2.7,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 08:48:28
+MBK01-16-3,2026-11-25 08:49:38,2026-11-25 08:48:57,P01,-,68.1,91.5,3.16,-1.4,0.31,8,ringan,,WASPADA,"Saturasi oksigen rendah, pantau",dt3-pamap2-2026-11-25,2026-11-25 08:48:57
+MBK01-16-4,2026-11-25 08:54:23,2026-11-25 08:50:37,P01,-,71.9,93.9,3.34,3.8,0.23,10,ringan,2.9,WASPADA,"Saturasi oksigen rendah, pantau",dt3-pamap2-2026-11-25,2026-11-25 08:50:37
+MBK01-16-5,2026-11-25 08:54:27,2026-11-25 08:51:38,P01,-,70.6,99.9,4.47,2.5,0.34,14,ringan,1.9,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 08:51:38
+MBK01-22-1,2026-11-25 10:17:49,2026-11-25 10:17:43,P01,-,90.2,99.3,4.06,22.1,2.44,12,ringan,16.9,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 10:17:43
+MBK01-22-2,2026-11-25 10:20:24,2026-11-25 10:19:30,P01,ringan,90.6,99.5,2.57,22.5,3.11,12,ringan,17.2,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 10:19:30
+MBK01-22-4,2026-11-25 10:27:11,2026-11-25 10:27:04,P01,ringan,83.5,99.6,3.2,40.8,1.86,15,ringan,26.1,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 10:27:04
+MBK01-25-1,2026-11-25 13:59:30,2026-11-25 13:59:21,P01,ringan,111.7,99.6,2.47,43.6,1.57,15,sedang,33.3,WASPADA,Beban kerja perlu perbaikan,dt3-pamap2-2026-11-25,2026-11-25 13:59:21
+MBK01-26-1,2026-11-25 14:12:18,2026-11-25 14:12:10,P01,berat,121.2,98.1,3.93,53.1,0.9,10,sedang,40.5,WASPADA,Beban kerja perlu perbaikan,dt3-pamap2-2026-11-25,2026-11-25 14:12:10
+MBK01-26-2,2026-11-25 14:39:57,2026-11-25 14:39:50,P01,ringan,112.9,99.6,2.41,44.8,2.03,12,sedang,34.2,WASPADA,Beban kerja perlu perbaikan,dt3-pamap2-2026-11-25,2026-11-25 14:39:50
+MBK01-26-3,2026-11-25 15:01:57,2026-11-25 15:01:48,P01,sedang,103.9,99.7,2.9,35.8,1.71,12,sedang,27.4,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 15:01:48
+MBK01-26-4,2026-11-25 15:04:12,2026-11-25 15:03:57,P02,ringan,68.6,99.6,4.72,,1.19,15,ringan,,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 15:03:57
+MBK01-26-5,2026-11-25 15:08:31,2026-11-25 15:08:25,P02,sedang,103.3,99.6,2.24,34.7,1.81,9,sedang,26.2,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 15:08:25
+MBK01-26-6,2026-11-25 15:10:11,2026-11-25 15:10:05,P02,berat,104.6,99.7,2.98,36.0,2.65,11,sedang,27.2,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 15:10:05
+MBK01-27-1,2026-11-25 15:13:47,,P03,ringan,68.4,99.3,2.57,,2.55,15,ringan,,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 15:13:47
+MBK01-27-2,2026-11-25 15:15:21,2026-11-25 15:15:12,P03,sedang,76.7,99.8,4.14,,2.17,13,ringan,,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 15:15:12
+MBK01-29-1,2026-11-25 15:21:34,2026-11-25 15:21:28,P03,sedang,72.4,99.7,3.96,4.0,2.46,13,ringan,3.0,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 15:21:28
+MBK01-29-2,2026-11-25 15:22:50,2026-11-25 15:22:46,P03,berat,103.4,99.8,1.61,35.0,1.46,15,sedang,26.4,AMAN,Saturasi oksigen normal,dt3-pamap2-2026-11-25,2026-11-25 15:22:46

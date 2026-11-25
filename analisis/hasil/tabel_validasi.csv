@@ -1,0 +1,10 @@
+pekerja,label,sesi,bpm,bpm_sd,spo2,prediksi_terbanyak,benar
+P01,ringan,4,101.15,2.52,99.6,ringan,2
+P01,sedang,1,103.9,2.9,99.7,sedang,1
+P01,berat,1,121.2,3.93,98.1,sedang,0
+P02,ringan,1,68.6,4.72,99.6,ringan,1
+P02,sedang,1,103.3,2.24,99.6,sedang,1
+P02,berat,1,104.6,2.98,99.7,sedang,0
+P03,ringan,1,68.4,2.57,99.3,ringan,1
+P03,sedang,2,74.55,4.05,99.75,ringan,0
+P03,berat,1,103.4,1.61,99.8,sedang,0

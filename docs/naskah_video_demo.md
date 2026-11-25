@@ -2,7 +2,7 @@
 
 Sistem Monitoring Beban Kerja Fisiologis Pekerja Agroindustri — Edge + TinyML + IoT
 
-**Cara memakai naskah ini:** kolom *Layar* = apa yang direkam; kolom *Narasi* = yang diucapkan (boleh diubah ke gaya bicara sendiri). Total ±12 menit. Bagian bertanda ⏳ diisi setelah sesi validasi 3 orang.
+**Cara memakai naskah ini:** kolom *Layar* = apa yang direkam; kolom *Narasi* = yang diucapkan (boleh diubah ke gaya bicara sendiri). Total ±12 menit. Bagian bertanda ⏳ diisi sendiri (nama, peran, tautan GitHub).
 
 ## Persiapan sebelum merekam
 - [ ] ESP32 tercolok, OLED menampilkan layar **Menunggu** dengan `WiFi:OK Blynk:OK Q:0`
@@ -82,7 +82,8 @@ Sistem Monitoring Beban Kerja Fisiologis Pekerja Agroindustri — Edge + TinyML 
 
 | Layar | Narasi |
 |---|---|
-| Tabel validasi vs nadi manual | "Dibandingkan hitungan nadi manual, rata-rata selisihnya ⏳[angka akhir] BPM dari ⏳[jumlah] sesi, ⏳[jumlah] orang." |
+| Tabel validasi vs nadi manual (`docs/validasi_alat.md`) | "Kami uji ke 3 orang dalam 3 kondisi. Dibandingkan hitungan nadi manual, rata-rata selisihnya 2,8 BPM dari 13 sesi, dan alat tidak cenderung terlalu tinggi atau rendah." |
+| `analisis/hasil/confusion_validasi_alat.png` | "Prediksi model di data alat lebih rendah, akurasinya 46%. Penyebab utamanya: detak baru bisa diukur setelah aktivitas berhenti, jadi kerja berat selalu terbaca sedang. Ada juga yang jalan 2 menit tapi detaknya hampir tidak naik. Untungnya keputusan keselamatan tetap wajar karena memakai %CVL." |
 | Daftar batasan | "Batasannya: ini prototipe, bukan alat medis, dan SpO2 belum dikalibrasi. Karena jari harus diam, detak diukur setelah aktivitas berhenti, jadi kerja berat cenderung terbaca sedang. Model juga dilatih dari sabuk dada, bukan sensor jari." |
 | Daftar pengembangan | "Ke depan: melatih model dengan data detak setelah aktivitas, mencoba dataset sensor optik seperti PPG-DaLiA, mengkalibrasi SpO2, dan menguji langsung di pekerja agroindustri." |
 | Tabel kontribusi anggota | ⏳ "Kontribusi masing-masing anggota: …" |
