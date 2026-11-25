@@ -59,3 +59,9 @@ ESP32 menganggap HTTP **200 atau 302** sebagai berhasil, karena Apps Script memb
 
 - ESP32 memakai `WiFiClientSecure::setInsecure()` (sertifikat server tidak diverifikasi), sama seperti modul. Cukup untuk prototipe tugas kuliah, tetapi tidak untuk sistem produksi.
 - Web App bisa diakses siapa saja yang tahu URL-nya. Perlindungannya adalah `KUNCI_RAHASIA` dan validasi data. Jangan membagikan URL atau kunci.
+
+## Temuan saat penyiapan asli (25 Nov 2026)
+
+- **Lokal spreadsheet Indonesia.** Pada lokal Indonesia (desimal koma), rumus yang dipasang dengan `setFormula` memakai pemisah koma gagal diurai (`#ERROR!`, "Error mengurai formula"). `siapkanSheet()` kini memakai `pasangRumus_()`: rumus dicoba dengan koma dulu, dan jika hasilnya `#ERROR!` dipasang ulang dengan `;`. Koma di dalam teks berkutip, misalnya string `QUERY`, tidak diubah. Cara ini berlaku untuk lokal apa pun.
+- **Redirect 302 di ESP32.** Dengan `HTTPC_FORCE_FOLLOW_REDIRECTS`, `HTTPClient` (core ESP32 3.3.12) mengikuti 302 ke host `script.googleusercontent.com` sambil memakai koneksi TLS lama ke `script.google.com`, sehingga balasannya selalu **HTTP 400** (walaupun `doPost` sudah menyimpan baris). `kirim_sheets.h` kini mengikuti redirect secara manual: POST tanpa redirect → baca header `Location` → tutup koneksi → GET dengan koneksi baru. Hasil di perangkat: `HTTP 302 (GET 200)` dengan balasan `TERSIMPAN`/`DUPLIKAT` terbaca, ±4–6 detik per kiriman.
+- Jika pilihan fungsi di editor tampak sudah diganti tetapi yang berjalan tetap `doPost`, cek di menu **Eksekusi** fungsi mana yang benar-benar dijalankan.

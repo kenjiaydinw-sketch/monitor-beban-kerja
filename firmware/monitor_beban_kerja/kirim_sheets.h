@@ -21,7 +21,7 @@
 #include "klasifikasi.h"
 
 #ifndef SHEETS_IKUTI_REDIRECT
-#define SHEETS_IKUTI_REDIRECT 1   // 1: ikuti 302 (GET) agar balasan TERSIMPAN/DUPLIKAT terbaca
+#define SHEETS_IKUTI_REDIRECT 1   // 1: ikuti 302 secara manual (GET, koneksi baru) agar balasan terbaca; 0: cukup 302
 #endif
 
 namespace json {
@@ -125,24 +125,53 @@ class KirimSheets {
     WiFiClientSecure klien;
     klien.setInsecure();
     klien.setTimeout(8);              // detik
+    // Redirect DIIKUTI SECARA MANUAL (bukan oleh HTTPClient). Diuji di perangkat
+    // 25 Nov 2026: dengan HTTPC_FORCE_FOLLOW_REDIRECTS, HTTPClient mengikuti 302
+    // ke host lain (script.googleusercontent.com) memakai koneksi TLS lama ke
+    // script.google.com → selalu HTTP 400, walau doPost sudah menyimpan baris.
+    // Maka: POST tanpa redirect → baca header Location → tutup koneksi → GET
+    // dengan koneksi baru untuk membaca balasan TERSIMPAN/DUPLIKAT/DITOLAK.
     HTTPClient http;
     http.setConnectTimeout(8000);
     http.setTimeout(8000);
-    http.setFollowRedirects(SHEETS_IKUTI_REDIRECT ? HTTPC_FORCE_FOLLOW_REDIRECTS : HTTPC_DISABLE_FOLLOW_REDIRECTS);
+    http.setFollowRedirects(HTTPC_DISABLE_FOLLOW_REDIRECTS);
+    const char* headerDikumpulkan[] = {"Location"};
+    http.collectHeaders(headerDikumpulkan, 1);
     if (!http.begin(klien, SHEETS_URL)) { kodeTerakhir = -100; return KIRIM_GAGAL; }
     http.addHeader("Content-Type", "application/json");
     kodeTerakhir = http.POST((uint8_t*)json, byteJsonTerakhir);
     balasanTerakhir[0] = 0;
+    int kodeGet = 0;
     if (kodeTerakhir == 200) {
       String b = http.getString();
       salinTeks(balasanTerakhir, sizeof(balasanTerakhir), b.c_str());
+      http.end();
+    } else if (kodeTerakhir == 302 && SHEETS_IKUTI_REDIRECT) {
+      String lokasi = http.header("Location");
+      http.end();
+      klien.stop();
+      if (lokasi.length() > 0) {
+        HTTPClient httpGet;
+        httpGet.setConnectTimeout(8000);
+        httpGet.setTimeout(8000);
+        if (httpGet.begin(klien, lokasi)) {
+          kodeGet = httpGet.GET();
+          if (kodeGet == 200) {
+            String b = httpGet.getString();
+            salinTeks(balasanTerakhir, sizeof(balasanTerakhir), b.c_str());
+          }
+          httpGet.end();
+        }
+      }
+    } else {
+      http.end();
     }
-    http.end();
     msTerakhir = millis() - t0;
+    // Jika GET redirect gagal, balasan kosong → dinilai dari kode 302 (doPost sudah jalan).
     const BalasanSheets jenis = artikanBalasan(balasanTerakhir);
     const HasilKirim h = nilaiHasilSheets(kodeTerakhir, jenis);
-    Serial.printf("Sheets %s: HTTP %d, %lu ms, %u byte, balasan '%s' → %s\n", r.id, kodeTerakhir,
-                  (unsigned long)msTerakhir, (unsigned)byteJsonTerakhir, balasanTerakhir,
+    Serial.printf("Sheets %s: HTTP %d (GET %d), %lu ms, %u byte, balasan '%s' → %s\n", r.id, kodeTerakhir,
+                  kodeGet, (unsigned long)msTerakhir, (unsigned)byteJsonTerakhir, balasanTerakhir,
                   h == KIRIM_OK ? "OK" : "GAGAL");
     if (jenis == BALAS_DITOLAK_DATA) Serial.println(F("PERINGATAN: data ditolak server, entri dibuang"));
     if (jenis == BALAS_DITOLAK_KUNCI) Serial.println(F("PERINGATAN: kunci rahasia salah (cek SHEETS_KUNCI & Script Properties)"));

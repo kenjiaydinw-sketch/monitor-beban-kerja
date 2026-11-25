@@ -162,6 +162,28 @@ function barisDari_(d) {
 // Aman dijalankan ulang: header ditulis ulang, aturan format diganti,
 // lembar Ringkasan dibangun ulang tanpa menggandakan grafik.
 // ---------------------------------------------------------------------
+// Pasang rumus yang aman untuk semua lokal spreadsheet. Diuji 25 Nov 2026:
+// pada lokal Indonesia (desimal koma) setFormula dengan pemisah "," gagal
+// ("Error mengurai formula"). Coba versi koma dulu; jika hasilnya #ERROR!,
+// pasang ulang dengan pemisah ";" (koma di dalam teks berkutip tidak diubah).
+function pasangRumus_(range, rumus) {
+  range.setFormula(rumus);
+  SpreadsheetApp.flush();
+  if (String(range.getDisplayValue()).indexOf('#ERROR') === 0) {
+    range.setFormula(keTitikKoma_(rumus));
+  }
+}
+
+function keTitikKoma_(rumus) {
+  var hasil = '', dalamKutip = false;
+  for (var i = 0; i < rumus.length; i++) {
+    var c = rumus.charAt(i);
+    if (c === '"') dalamKutip = !dalamKutip;
+    hasil += (c === ',' && !dalamKutip) ? ';' : c;
+  }
+  return hasil;
+}
+
 function siapkanSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ss.setSpreadsheetTimeZone('Asia/Jakarta');
@@ -196,7 +218,7 @@ function siapkanSheet() {
 
   // 4. Tabel ringkas per pekerja
   r.getRange('A4').setValue('Ringkasan per pekerja').setFontWeight('bold');
-  r.getRange('A5').setFormula(
+  pasangRumus_(r.getRange('A5'),
     '=IFERROR(QUERY(Data!A1:P, "select D, count(A), avg(F), avg(M), max(B) where A is not null ' +
     'group by D label D \'pekerja\', count(A) \'jumlah_sesi\', avg(F) \'rata_bpm\', avg(M) \'rata_cvl\', ' +
     'max(B) \'sesi_terakhir\'", 1), "Belum ada data")');
@@ -206,18 +228,18 @@ function siapkanSheet() {
   // 2. Jumlah sesi per status per pekerja (kolom tetap → grafik stabil)
   r.getRange('G4').setValue('Sesi per status').setFontWeight('bold');
   r.getRange('G5:J5').setValues([['pekerja', 'AMAN', 'WASPADA', 'TIDAK AMAN']]).setFontWeight('bold');
-  r.getRange('G6').setFormula('=IFERROR(SORT(UNIQUE(FILTER(Data!D2:D, Data!D2:D<>""))), "")');
-  r.getRange('H6').setFormula('=ARRAYFORMULA(IF(G6:G50="", "", COUNTIFS(Data!D2:D, G6:G50, Data!N2:N, "AMAN")))');
-  r.getRange('I6').setFormula('=ARRAYFORMULA(IF(G6:G50="", "", COUNTIFS(Data!D2:D, G6:G50, Data!N2:N, "WASPADA")))');
-  r.getRange('J6').setFormula('=ARRAYFORMULA(IF(G6:G50="", "", COUNTIFS(Data!D2:D, G6:G50, Data!N2:N, "TIDAK AMAN")))');
+  pasangRumus_(r.getRange('G6'), '=IFERROR(SORT(UNIQUE(FILTER(Data!D2:D, Data!D2:D<>""))), "")');
+  pasangRumus_(r.getRange('H6'), '=ARRAYFORMULA(IF(G6:G50="", "", COUNTIFS(Data!D2:D, G6:G50, Data!N2:N, "AMAN")))');
+  pasangRumus_(r.getRange('I6'), '=ARRAYFORMULA(IF(G6:G50="", "", COUNTIFS(Data!D2:D, G6:G50, Data!N2:N, "WASPADA")))');
+  pasangRumus_(r.getRange('J6'), '=ARRAYFORMULA(IF(G6:G50="", "", COUNTIFS(Data!D2:D, G6:G50, Data!N2:N, "TIDAK AMAN")))');
 
   // 3. Distribusi prediksi TinyML
   r.getRange('L4').setValue('Prediksi intensitas (TinyML)').setFontWeight('bold');
   r.getRange('L5:M5').setValues([['prediksi', 'jumlah']]).setFontWeight('bold');
   r.getRange('L6:L8').setValues([['ringan'], ['sedang'], ['berat']]);
-  r.getRange('M6').setFormula('=COUNTIF(Data!L2:L, L6)');
-  r.getRange('M7').setFormula('=COUNTIF(Data!L2:L, L7)');
-  r.getRange('M8').setFormula('=COUNTIF(Data!L2:L, L8)');
+  pasangRumus_(r.getRange('M6'), '=COUNTIF(Data!L2:L, L6)');
+  pasangRumus_(r.getRange('M7'), '=COUNTIF(Data!L2:L, L7)');
+  pasangRumus_(r.getRange('M8'), '=COUNTIF(Data!L2:L, L8)');
 
   // 1. Tren BPM & SpO2 per sesi (semua waktu; rentang terbuka ikut bertambah)
   var tren = r.newChart().asLineChart()

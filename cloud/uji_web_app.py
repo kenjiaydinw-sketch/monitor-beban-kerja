@@ -37,6 +37,9 @@ def kirim(url, data):
 
 
 def main():
+    # Konsol Windows bawaan memakai cp1252 sehingga panah "→" gagal dicetak.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     teks = CONFIG.read_text(encoding="utf-8")
     url, kunci = baca_define(teks, "SHEETS_URL"), baca_define(teks, "SHEETS_KUNCI")
     if "ISI_ID_DEPLOYMENT" in url or not url.startswith("https://script.google.com/"):
