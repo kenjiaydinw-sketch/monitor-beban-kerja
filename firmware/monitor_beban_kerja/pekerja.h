@@ -27,10 +27,14 @@ static const Pekerja DAFTAR_PEKERJA_ALAT[] = DAFTAR_PEKERJA;
 constexpr int JUMLAH_PEKERJA = sizeof(DAFTAR_PEKERJA_ALAT) / sizeof(DAFTAR_PEKERJA_ALAT[0]);
 
 // Aturan pembaruan otomatis DN istirahat (murni, diuji g++)
+// Batas bawah 50 = ambang bradikardia (aturan B): sesi bradikardia tidak boleh
+// menjadi acuan. Penurunan > 20% sekaligus ditolak sebagai artefak (25 Nov 2026:
+// galat setengah detak 42,7 BPM sempat menimpa DN istirahat 68,1).
 inline bool perluPerbaruiDn(const char* prediksi, float bpm, float dnTersimpan) {
   if (strcmp(prediksi, "ringan") != 0) return false;
-  if (isnan(bpm) || bpm < 40 || bpm > 100) return false;   // hanya nilai istirahat wajar
-  return dnTersimpan <= 0 || bpm < dnTersimpan;
+  if (isnan(bpm) || bpm < 50 || bpm > 100) return false;   // hanya nilai istirahat wajar
+  if (dnTersimpan <= 0) return true;
+  return bpm < dnTersimpan && bpm >= 0.8f * dnTersimpan;
 }
 
 class ManajerPekerja {

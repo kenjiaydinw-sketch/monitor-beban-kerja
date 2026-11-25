@@ -16,6 +16,7 @@ struct ParamPpg {
   float driftSinus = 0;     // amplitudo goyangan baseline (fraksi DC)
   float fDrift = 0.25f;     // Hz (napas)
   float jitter = 0;         // variasi interval antardetak (fraksi)
+  float selangSeling = 0;   // denyut ke-2, 4, … dikecilkan sebesar fraksi ini (meniru denyut lemah berselang)
   float fase0 = 0;
 };
 
@@ -40,7 +41,7 @@ class PembangkitPpg {
   }
   void berikut(uint32_t& red, uint32_t& ir) {
     const float t = n_ / 50.0f;
-    const float pulsa = bentukDenyut(fase_);
+    const float pulsa = bentukDenyut(fase_) * ((nDenyut_ % 2) ? (1.0f - p_.selangSeling) : 1.0f);
     const float base = 1.0f + p_.driftLinear * (t / 5.0f) + p_.driftSinus * sinf(2 * 3.14159265f * p_.fDrift * t);
     const float aIr = p_.piIr / 100.0f, aRed = aIr * r_;
     const float vIr = p_.dcIr * base * (1 - aIr * pulsa) + p_.derau * n01_(rng_);
@@ -50,6 +51,7 @@ class PembangkitPpg {
     fase_ += (1.0f / 50.0f) / periode_;
     if (fase_ >= 1.0f) {
       fase_ -= 1.0f;
+      nDenyut_++;
       periode_ = 60.0f / p_.bpm * (1.0f + p_.jitter * n01_(rng_));
     }
     n_++;
@@ -60,4 +62,5 @@ class PembangkitPpg {
   std::normal_distribution<float> n01_;
   float fase_, periode_, r_;
   long n_ = 0;
+  long nDenyut_ = 0;
 };

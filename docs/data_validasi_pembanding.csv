@@ -1,0 +1,4 @@
+id,pekerja,label,bpm_alat,spo2_alat,prediksi,status,bpm_pembanding,metode_pembanding,selisih_bpm
+MBK01-22-2,P01,ringan,90.6,99.5,ringan,AMAN,89,manual (nadi 15 dtk x4),1.6
+MBK01-22-3,P01,ringan,42.7,99.6,ringan,TIDAK AMAN,,tidak ada pembanding yang jelas (laporan "manual 40" ambigu),
+MBK01-22-4,P01,ringan,83.5,99.6,ringan,AMAN,84,manual (21 denyut/15 dtk x4),-0.5

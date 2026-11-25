@@ -80,6 +80,11 @@ static void ujiPekerja() {
   m.pilih(0);
   CEK(m.perbaruiOtomatis("ringan", 80), "DN 0 → diisi");
   CEK(!perluPerbaruiDn("ringan", 120, 0), "BPM 120 bukan nilai istirahat wajar");
+  CEK(!perluPerbaruiDn("ringan", 42.7f, 68.1f), "BPM 42,7 (galat setengah detak) tidak boleh menimpa DN 68,1");
+  CEK(!perluPerbaruiDn("ringan", 45, 0), "BPM < 50 (bradikardia) bukan acuan DN istirahat");
+  CEK(!perluPerbaruiDn("ringan", 50, 68.1f), "turun > 20% sekaligus ditolak");
+  CEK(perluPerbaruiDn("ringan", 60, 68.1f), "turun wajar (< 20%) diterima");
+  CEK(perluPerbaruiDn("ringan", 55, 0), "DN kosong diisi bila 50–100");
   CEK(!m.pilih(5), "indeks di luar daftar ditolak");
 }
 

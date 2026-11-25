@@ -37,6 +37,7 @@ constexpr int   LAG_MAKS     = 90;      // 33 BPM
 constexpr int   MAKS_PUNCAK  = 24;
 constexpr float AMBANG_JARI  = 50000.0f;   // rata-rata IR > nilai ini = ada jari
 constexpr float KORELASI_MIN = 0.5f;
+constexpr float KORELASI_SETENGAH = 0.05f;   // ambang puncak di lag/2 (cegah galat setengah detak)
 constexpr float PI_MIN       = 0.05f;   // persen
 constexpr float PI_MAKS      = 10.0f;
 constexpr float BPM_MIN      = 35.0f;
@@ -136,6 +137,23 @@ class PengolahSinyal {
     if (lag < 0 || rMaks < KORELASI_MIN) {
       h.korelasi = rMaks; h.alasan = GAGAL_TIDAK_TERATUR; return h;
     }
+    // 4b. Cegah galat "setengah detak" (ditemukan di perangkat 25 Nov 2026:
+    // BPM ±84 terbaca 42,7). Jika denyut berselang kuat-lemah, korelasi di lag 2T
+    // bisa melebihi korelasi di T sehingga lag 2T terpilih. Untuk periode yang
+    // benar, korelasi di setengah periode negatif (fase berlawanan). Jadi bila di
+    // sekitar lag/2 ada puncak lokal dengan korelasi ≥ KORELASI_SETENGAH, lag
+    // yang terpilih adalah kelipatan → pakai setengahnya (diulang bila perlu).
+    for (;;) {
+      const int lo = (int)lroundf(0.42f * lag), hi = (int)lroundf(0.58f * lag);
+      int kSetengah = -1;
+      for (int k = (lo < LAG_MIN ? LAG_MIN : lo); k <= hi && k <= LAG_MAKS; k++) {
+        if (rLag[k] >= rLag[k - 1] && rLag[k] >= rLag[k + 1] && rLag[k] >= KORELASI_SETENGAH &&
+            (kSetengah < 0 || rLag[k] > rLag[kSetengah]))
+          kSetengah = k;
+      }
+      if (kSetengah < 0) break;
+      lag = kSetengah;
+    }
 
     // 5. Deteksi puncak
     float posPuncak[MAKS_PUNCAK];
@@ -158,14 +176,24 @@ class PengolahSinyal {
     if (nKonsisten < 2 || nKonsisten * 10 < nI * 6) {
       h.korelasi = rMaks; h.alasan = GAGAL_INTERVAL; return h;
     }
-    // Keteraturan pada lag = median interval (satu periode)
+    // Keteraturan pada lag = median interval (satu periode). Denyut berselang
+    // kuat-lemah teratur pada DUA periode, jadi dipakai nilai terbesar r(T), r(2T);
+    // BPM tetap dihitung dari interval antardenyut yang sebenarnya.
     int lagPeriode = (int)lroundf(medI);
     if (lagPeriode < 2 || lagPeriode >= N_JENDELA / 2) { h.alasan = GAGAL_INTERVAL; return h; }
-    const float rPeriode = autokorelasi(h1_, lagPeriode);
+    float rPeriode = autokorelasi(h1_, lagPeriode);
+    if (2 * lagPeriode < N_JENDELA / 2) {
+      const float r2 = autokorelasi(h1_, 2 * lagPeriode);
+      if (r2 > rPeriode) rPeriode = r2;
+    }
     h.korelasi = rPeriode;
     if (rPeriode < KORELASI_MIN) { h.alasan = GAGAL_TIDAK_TERATUR; return h; }
 
-    const float bpm = 60.0f * FS / (jumKonsisten / nKonsisten);
+    // Denyut lemah bisa jatuh di bawah nol setelah baseline dihapus sehingga tidak
+    // terdeteksi sebagai puncak → interval antarpuncak = 2 × periode autokorelasi.
+    // Dalam kasus itu satu interval berisi dua denyut (galat setengah detak).
+    const float denyutPerInterval = (fabsf(medI - 2.0f * lag) <= 0.15f * 2.0f * lag) ? 2.0f : 1.0f;
+    const float bpm = 60.0f * FS * denyutPerInterval / (jumKonsisten / nKonsisten);
     if (bpm < BPM_MIN || bpm > BPM_MAKS) { h.alasan = GAGAL_BPM_LUAR; return h; }
 
     // 7. Amplitudo per detak (sinyal dihaluskan dua kali)

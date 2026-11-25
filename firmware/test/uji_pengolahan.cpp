@@ -45,6 +45,36 @@ static void ujiAkurasiBpm() {
   CEK(nValid == nTotal, "semua jendela sinyal bersih harus valid");
 }
 
+// Galat "setengah detak" (ditemukan di perangkat 25 Nov 2026: BPM asli ±84
+// terbaca 42,7 → TIDAK AMAN palsu). Denyut berselang kuat-lemah membuat
+// autokorelasi di lag 2T lebih tinggi daripada di T. Hasil valid tidak boleh
+// pernah mendekati setengah BPM asli.
+static void ujiDenyutBerselang() {
+  printf("-- Denyut berselang kuat-lemah (galat setengah detak) --\n");
+  int nValid = 0, nTotal = 0, nSetengah = 0; float galatMaks = 0;
+  for (int bpm = 50; bpm <= 150; bpm += 10) {
+    for (int a = 2; a <= 6; a++) {            // denyut lemah 20–60% lebih kecil
+      for (int trial = 0; trial < 4; trial++) {
+        ParamPpg p; p.bpm = (float)bpm; p.fase0 = trial / 4.0f;
+        p.selangSeling = a / 10.0f; p.jitter = 0.02f; p.piIr = 0.6f + 0.2f * trial;
+        PembangkitPpg gen(p, 5000 + bpm * 100 + a * 10 + trial);
+        jalankan(gen, 12, [&](const HasilDetik& h) {
+          nTotal++;
+          if (!h.valid) return;
+          nValid++;
+          if (fabsf(h.bpm - bpm / 2.0f) < 0.15f * bpm) nSetengah++;
+          const float g = fabsf(h.bpm - bpm);
+          if (g > galatMaks) galatMaks = g;
+          CEK(g <= 0.06f * bpm, "BPM %d (lemah %d0%%) terbaca %.2f", bpm, a, h.bpm);
+        });
+      }
+    }
+  }
+  printf("   valid %d/%d, terbaca setengah %d, galat maksimum %.2f BPM\n", nValid, nTotal, nSetengah, galatMaks);
+  CEK(nSetengah == 0, "tidak boleh ada BPM setengah dari aslinya");
+  CEK(nValid * 10 >= nTotal * 8, "minimal 80%% jendela valid");
+}
+
 // Satu sampel derau. jenis: 0 putih Gaussian, 1 seragam, 2 brown (random walk),
 // 3 brown + putih. `acak` menyimpan posisi random walk.
 static void sampelDerau(int jenis, float dc, float sigma, float& acak, std::mt19937& rng,
@@ -192,6 +222,7 @@ static void ujiFilterMedian() {
 int main(int argc, char** argv) {
   g_rinci = argc > 1 && strcmp(argv[1], "-v") == 0;
   ujiAkurasiBpm();
+  ujiDenyutBerselang();
   ujiDerauMurni();
   ujiSesiDerauBrown();
   ujiBiasSpo2();
