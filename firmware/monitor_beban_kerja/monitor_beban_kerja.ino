@@ -147,6 +147,11 @@ class Monitor {
   uint64_t jumUsAnalisis_ = 0; uint32_t nAnalisis_ = 0, maksUsAnalisis_ = 0, usInferensi_ = 0;
 
   void keKeadaan(uint8_t k) {
+    // Catat sesi gagal di Serial agar data validasi lengkap (bukan hanya sesi berhasil)
+    if (k == K_GAGAL && keadaan_ != K_GAGAL) {
+      Serial.printf("GAGAL,fase=%s,detik=%u,valid=%d,jari=%s\n", namaKeadaan(), detik_,
+                    kumpul_.jumlahValidKasar(), jariAda_ ? "ada" : "lepas");
+    }
     keadaan_ = k;
     sampelFase_ = 0;
     if (k == K_PEMANASAN) { olah_.reset(); filter_.reset(); kumpul_.reset(); }
