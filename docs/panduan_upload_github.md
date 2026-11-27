@@ -20,13 +20,15 @@ git ls-files | Select-String -Pattern "config.h$|RAHASIA"
 | `firmware/` (kecuali `config.h`), `cloud/`, `ml/`, `analisis/`, `docs/` | `firmware/monitor_beban_kerja/config.h` (Wi-Fi, token Blynk, URL, kunci) |
 | `README.md`, `.gitignore`, `.gitattributes` | `RAHASIA.local.md`, `CLAUDE.md`, `PROGRESS.md` (catatan kerja lokal) |
 | `config.example.h` (nilai contoh) | data mentah PAMAP2 (`*.zip`, `PAMAP2_Dataset/`), `.venv/`, `__pycache__/` |
+| | laporan akhir (`docs/Laporan_Akhir_*.docx/.pdf`, `docs/laporan_akhir.md`): dikumpulkan terpisah ke asprak dan berisi nama & NIM |
+| | PDF materi kuliah (`Buku Algopro*.pdf`, `Panduan Tugas Akhir*.pdf`) |
 
 Semua yang ada di kolom kanan sudah tercantum di `.gitignore`, jadi otomatis tidak ikut selama kamu tidak memaksanya (`git add -f`).
 
 ## Cara A — GitHub Desktop (paling mudah)
 
 1. Pasang **GitHub Desktop** dari <https://desktop.github.com> → login dengan akun GitHub.
-2. *File → Add local repository…* → pilih folder `melihat_beban_kerja` → *Add repository*.
+2. *File → Add local repository…* → pilih folder `monitor-beban-kerja` → *Add repository*.
 3. Pastikan daftar *Changes* kosong (semua sudah di-commit). Di tab *History* terlihat commit `fase 0`, `fase 1`, dan seterusnya.
 4. Klik **Publish repository**:
    - Name: `monitor-beban-kerja`

@@ -92,7 +92,7 @@ firmware/test/                  uji di komputer (g++): sinyal PPG tiruan, aturan
 cloud/                          Google Apps Script + panduan deploy + uji
 ml/                             notebook ML PAMAP2 (Colab), model, HASIL.md
 analisis/                       notebook analisis riwayat Google Sheets (Colab)
-docs/                           panduan Blynk, diagram, metrik edge, validasi, laporan, naskah video
+docs/                           panduan Blynk, diagram, metrik edge, validasi, naskah video
 ```
 
 ## Pengujian di komputer

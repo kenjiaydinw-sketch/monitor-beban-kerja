@@ -9,7 +9,8 @@
 // Jika seri, prioritas alasan: A (SpO2) > B (detak lambat) >
 // C (istirahat) > D (beban kerja %CVL, termasuk cadangan D').
 // Rujukan: WHO (2011), Kusumoto dkk. (2018), Page dkk. (2016),
-//          Manuaba & Vanwonterghem (%CVL). Tabel aturan lengkap: README.md & docs/laporan_akhir.md bagian 3.6.
+//          Manuaba & Vanwonterghem (%CVL). Ringkasan aturan: README.md; uji seluruh baris tabel:
+//          firmware/test/uji_keputusan.cpp.
 // File ini TIDAK tahu apa pun soal Wi-Fi/Blynk/Sheets.
 // =====================================================================
 #pragma once
