@@ -18,7 +18,7 @@ git ls-files | Select-String -Pattern "config.h$|RAHASIA"
 | Harus ikut | **Tidak boleh** ikut |
 |---|---|
 | `firmware/` (kecuali `config.h`), `cloud/`, `ml/`, `analisis/`, `docs/` | `firmware/monitor_beban_kerja/config.h` (Wi-Fi, token Blynk, URL, kunci) |
-| `README.md`, `CLAUDE.md`, `PROGRESS.md`, `.gitignore`, `.gitattributes` | `RAHASIA.local.md` |
+| `README.md`, `.gitignore`, `.gitattributes` | `RAHASIA.local.md`, `CLAUDE.md`, `PROGRESS.md` (catatan kerja lokal) |
 | `config.example.h` (nilai contoh) | data mentah PAMAP2 (`*.zip`, `PAMAP2_Dataset/`), `.venv/`, `__pycache__/` |
 
 Semua yang ada di kolom kanan sudah tercantum di `.gitignore`, jadi otomatis tidak ikut selama kamu tidak memaksanya (`git add -f`).

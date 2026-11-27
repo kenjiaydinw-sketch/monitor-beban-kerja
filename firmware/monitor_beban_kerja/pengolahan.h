@@ -5,7 +5,7 @@
 // Keluaran: satu HasilDetik (BPM, SpO2, indeks perfusi) setiap 1 detik,
 //           dihitung dari jendela 5 detik terakhir.
 //
-// Langkah per analisis (bagian 7.1 CLAUDE.md):
+// Langkah per analisis:
 //   1. Penghapus baseline : x − rata-rata bergerak terpusat 1,5 detik,
 //                           diterapkan dua kali (lihat hapusBaselineBalik)
 //   2. Pembalikan sinyal  : MAX30102 turun saat darah naik, jadi dibalik

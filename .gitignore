@@ -20,3 +20,7 @@ build/
 firmware/test/bin/
 *.exe
 *.o
+
+# Catatan kerja lokal (tidak diunggah)
+CLAUDE.md
+PROGRESS.md

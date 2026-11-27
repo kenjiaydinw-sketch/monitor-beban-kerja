@@ -1,6 +1,6 @@
 # Metrik Edge Computing dan TinyML
 
-Metrik wajib bagian 4.3 CLAUDE.md. Semua angka diisi dari hasil pengukuran sebenarnya (25 Nov 2026).
+Metrik edge computing dan TinyML yang wajib dilaporkan. Semua angka diisi dari hasil pengukuran sebenarnya (25 Nov 2026).
 
 ## 1. Rasio reduksi data (dihitung dari kode)
 

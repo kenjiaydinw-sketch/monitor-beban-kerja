@@ -1,4 +1,4 @@
-// uji_pengolahan.cpp — uji algoritma BPM & SpO2 (target bagian 7.1 CLAUDE.md)
+// uji_pengolahan.cpp — uji algoritma BPM & SpO2 (target: galat <= 0,4 BPM, 0 BPM palsu, bias SpO2 +-1%)
 //   * galat BPM ≤ 0,4 pada 45–150 BPM
 //   * 0 BPM palsu dari 800 uji derau murni
 //   * bias SpO2 dalam ±1%
