@@ -94,4 +94,4 @@ Sistem Monitoring Beban Kerja Fisiologis Pekerja Agroindustri — Edge + TinyML 
 ## Daftar cek setelah merekam
 - [ ] Durasi ≤ 12 menit
 - [ ] Tidak ada token Blynk, URL Web App, kunci rahasia, atau email yang terlihat
-- [ ] Angka di narasi sama dengan `docs/laporan_draf.md` (terutama setelah validasi 3 orang)
+- [ ] Angka di narasi sama dengan `docs/laporan_akhir.md` (terutama setelah validasi 3 orang)
